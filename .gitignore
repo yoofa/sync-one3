@@ -1,5 +1,6 @@
 # Build outputs
-software/build/
+firmware/build/
+compile_commands.json
 *.elf
 *.bin
 *.hex
