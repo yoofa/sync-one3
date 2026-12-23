@@ -1,6 +1,9 @@
 # Build outputs
 firmware/build/
 compile_commands.json
+enclosure/.venv/
+__pycache__/
+*.pyc
 *.elf
 *.bin
 *.hex
