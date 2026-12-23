@@ -37,10 +37,12 @@ from build123d import (
     BuildPart,
     BuildSketch,
     Circle,
+    Color,
     Compound,
     Cone,
     Cylinder,
     Locations,
+    Mesher,
     Mode,
     Part,
     Plane,
@@ -49,6 +51,7 @@ from build123d import (
     RectangleRounded,
     Rot,
     SlotOverall,
+    Unit,
     chamfer,
     export_step,
     export_stl,
@@ -407,11 +410,11 @@ def build_bottom_shell() -> Part:
     by0, by1 = BAT_Y_MIN - 0.6, BAT_Y_MAX + 0.6  # 8.9 .. 50.1
 
     ribs_spec = [
-        # (cx, cy, lx, ly)
-        (bx0 - rib_t / 2.0, (by0 + by1) / 2.0, rib_t, by1 - by0),       # Left full rib
-        (bx1 + rib_t / 2.0, (19.0 + by1) / 2.0, rib_t, by1 - 19.0),     # Right rib (gap below Y=19 for J3 leads!)
-        ((bx0 + bx1) / 2.0, by0 - rib_t / 2.0, bx1 - bx0, rib_t),       # Bottom rib
-        ((bx0 + bx1) / 2.0, by1 + rib_t / 2.0, bx1 - bx0, rib_t),       # Top rib
+        # (cx, cy, lx, ly) — full overlap at corners to guarantee strictly manifold B-Rep & 3MF!
+        (bx0 - rib_t / 2.0, (by0 + by1) / 2.0, rib_t, (by1 - by0) + 2.0 * rib_t),  # Left full rib
+        (bx1 + rib_t / 2.0, (19.0 + by1 + rib_t) / 2.0, rib_t, (by1 + rib_t) - 19.0),  # Right rib (gap below Y=19 for J3 leads!)
+        ((bx0 + bx1) / 2.0, by0 - rib_t / 2.0, (bx1 - bx0) + 2.0 * rib_t, rib_t),  # Bottom rib
+        ((bx0 + bx1) / 2.0, by1 + rib_t / 2.0, (bx1 - bx0) + 2.0 * rib_t, rib_t),  # Top rib
     ]
     for rcx, rcy, rlx, rly in ribs_spec:
         with BuildPart() as rib:
@@ -835,27 +838,55 @@ def main() -> None:
     if any_collision:
         raise RuntimeError("Interference detected! Fix clearances before exporting.")
 
-    # 2. Export print-oriented STEP + STL files (ready to drop into Bambu Studio!)
+    # 2. Export print-oriented STEP + STL + 3MF files (ready to drop into Bambu Studio!)
     top_print = orient_to_bed(top, flip_x_180=True)       # Face-down on PEI bed
     bot_print = orient_to_bed(bot, flip_x_180=False)      # Back-down on PEI bed
     key_print = orient_to_bed(keycaps, flip_x_180=False)  # Skirt-down on PEI bed
+
+    top_print.label = "sync-one3_top_shell"
+    top_print.color = Color("#475569")
+    bot_print.label = "sync-one3_bottom_shell"
+    bot_print.color = Color("#334155")
+    key_print.label = "sync-one3_keycaps"
+    key_print.color = Color("#e11d48")
 
     exports = [
         ("sync-one3_top_shell", top_print),
         ("sync-one3_bottom_shell", bot_print),
         ("sync-one3_keycaps", key_print),
     ]
-    print("\n--- Exporting STEP + STL (Print-Oriented, Z_min = 0) ---")
+    print("\n--- Exporting STEP + STL + 3MF (Print-Oriented, Z_min = 0) ---")
     for name, part in exports:
         step_path = out_dir / f"{name}.step"
         stl_path = out_dir / f"{name}.stl"
+        threemf_path = out_dir / f"{name}.3mf"
         export_step(part, str(step_path))
         export_stl(part, str(stl_path), tolerance=0.01, angular_tolerance=0.05)
+        m = Mesher(unit=Unit.MM)
+        m.add_shape(part, linear_deflection=0.01, angular_deflection=0.05)
+        m.write(str(threemf_path))
         bb = part.bounding_box()
         print(
             f"  {name:26s}: {bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f} mm "
             f"(vol {part.volume / 1000.0:.2f} cm^3)"
         )
+
+    # All-in-one single build-plate 3MF (139 x 127 mm footprint, ready to slice in Bambu Studio)
+    plate_top = top_print.translate((-38.0, 0.0, 0.0))
+    plate_top.label = "sync-one3_top_shell"
+    plate_top.color = Color("#475569")
+    plate_bot = bot_print.translate((38.0, 0.0, 0.0))
+    plate_bot.label = "sync-one3_bottom_shell"
+    plate_bot.color = Color("#334155")
+    plate_key = key_print.translate((0.0, 68.0, 0.0))
+    plate_key.label = "sync-one3_keycaps"
+    plate_key.color = Color("#e11d48")
+    plate_mesher = Mesher(unit=Unit.MM)
+    plate_mesher.add_shape(
+        [plate_top, plate_bot, plate_key], linear_deflection=0.01, angular_deflection=0.05
+    )
+    plate_mesher.write(str(out_dir / "sync-one3_all_plate.3mf"))
+    print(f"  {'sync-one3_all_plate.3mf':26s}: 3 parts laid out on single plate (139 x 127 mm)")
 
     # Full assembly STEP in native PCB coordinates
     asm = Compound(label="sync-one3_assembly", children=[top, bot, keycaps])

@@ -14,13 +14,11 @@
 enclosure/
 ├── build_enclosure.py              # build123d 参数化建模 + 自动干涉检测 + 预览渲染脚本
 ├── output/
-│   ├── sync-one3_top_shell.step    # 顶盖（已正面向下摆平 Z=0，免支撑，直接拖进 Bambu Studio）
-│   ├── sync-one3_top_shell.stl
-│   ├── sync-one3_bottom_shell.step # 底壳（已背面向下摆平 Z=0，免支撑，直接拖进 Bambu Studio）
-│   ├── sync-one3_bottom_shell.stl
-│   ├── sync-one3_keycaps.step      # 2×2 掌机式一体键帽片（已裙边向下摆平 Z=0，免支撑）
-│   ├── sync-one3_keycaps.stl
-│   └── sync-one3_assembly.step     # 完整装配体（PCB 原生坐标系，供 CAD 检查用）
+│   ├── sync-one3_all_plate.3mf     # ⭐ 三件套一盘排好版（139×127 mm，免支撑，直接用 Bambu Studio 切片）
+│   ├── sync-one3_top_shell.{3mf,step,stl}     # 顶盖（已正面向下摆平 Z=0，免支撑）
+│   ├── sync-one3_bottom_shell.{3mf,step,stl}  # 底壳（已背面向下摆平 Z=0，免支撑）
+│   ├── sync-one3_keycaps.{3mf,step,stl}       # 2×2 掌机式一体键帽片（已裙边向下摆平 Z=0，免支撑）
+│   └── sync-one3_assembly.step                # 完整装配体（PCB 原生坐标系，供 CAD 检查用）
 └── preview/
     ├── enclosure_overview.png      # 3D 装配、内腔、打印摆放与爆炸图
     └── enclosure_sections.png      # X=29 / X=19 / Y=29 三向精确工程剖面图
@@ -28,9 +26,11 @@ enclosure/
 
 ---
 
-## 拓竹 Bambu Studio 切片与打印参数（推荐）
+## 拓竹 Bambu Studio / Bambuddy 切片与打印参数（推荐）
 
-直接把 `output/` 里的 3 个 **`.step`** 文件（优先用 `.step` 保留真曲面圆角，无需翻面，均已按免支撑姿态放平在 `Z = 0`）拖入 Bambu Studio：
+直接打开 **`output/sync-one3_all_plate.3mf`**（三件套已按免支撑姿态在 `Z = 0` 排好版，无需翻面摆盘；如需最高曲面精度或单独调色，也可拖入 3 个 `.step` 或单件 `.3mf`）：
+
+> **使用 Bambuddy 注意**：CAD 导出的 `.3mf` 只含 3D 几何网格（不含 G-code），可用于 Bambuddy 项目归档或在 Bambu Studio 中一键打开；如需让 Bambuddy **直接下发给打印机打印**，请先用 **Bambu Studio / OrcaSlicer** 选定你的机型（P2S）和耗材点击 **切片（Slice）**，再导出 **`.gcode.3mf`** 上传到 Bambuddy。
 
 | 项目 | 推荐设置 | 说明 |
 | --- | --- | --- |
