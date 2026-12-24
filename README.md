@@ -3,11 +3,22 @@
 基于 **STM32F103C8T6** 打造的便携式音视频同步（Lip-Sync / AV Sync）测试仪 **`sync-one3` (v3.1)**，对标专业仪器 Sync-One2 的手持前向检测体验，并针对**手持黄金比例、软件友好的 2×2 仪器按键、外壳一体化装配、个人轻松手工焊接、USB 串口一键烧录与上位机通信、嘉立创 4 层免费打样券**做了全面优化：
 
 - **黄金比例中上位 OLED 屏（`HS96L03W2C03` / `C5248080`）**：将 0.96 寸白光 I2C OLED 模块（SSD1315 兼容 SSD1306，27.8 × 27.2 mm，自带 4 颗 M2 安装孔）布置在 `58 × 90 mm` 机身**中上黄金视区**（屏中心 `Y = 63.4 mm`，占板长 `70.4%`），上方紧贴前向光电管与麦克风，下方留足单手握持与拇指操作空间。
-- **2×2 专业仪器按键阵列（与 OLED 软件菜单一一对应）**：摒弃容易误解为四向方向键的十字布局，改用 `6×6×6 mm` 贴片轻触开关（`C23873`，按键帽与 OLED 玻璃面齐平方便外壳开孔），按**左列调节（`UP/+`、`DN/-`）+ 右列功能（`OK/0`、`MENU`）**对称排布（20 mm 宽横距 × 12.5 mm 纵距，防误触）。
-- **100% 纯平背面锂电池仓**：Bottom 背面 **0 贴片器件**；随着 OLED 上移，OLED 下侧 2 颗 M2 安装孔同步上移至 `Y = 52.5 mm`，使背面 **`32 mm × 41 mm` 锂电池仓（`X=13..45 mm, Y=9..50 mm`）实现 0 插件焊脚 + 0 安装孔 100% 纯平**，可直接双面胶贴装 3.7 V `503040` / `603040` 软包锂电池并就近接入右下 `J3`（JST-PH 2P）。
-- **精简聚焦环境声学采集**：移除 3.5 mm 音频座与模拟开关，`U3`（`RS8552XK` 双运放）专职承担**两级驻极体麦克风前放 + 主动带通滤波**；`BPW34` 光电管与 `GMI6027P-2C36DB-RF75`（`C529950`）全指向高信噪比麦克风位于顶端前缘。
+- **2×2 专业仪器按键阵列（与 OLED 软件菜单一一对应）**：摒弃容易误解为四向方向键的十字布局，改用 `6×6×6 mm` 贴片轻触开关（`TS666TP 160gf` / `C5369149`，配合 3D 打印 2×2 掌机式一体键帽片与外壳顶面齐平微凸），按**左列调节（`UP/+`、`DN/-`）+ 右列功能（`OK/0`、`MENU`）**对称排布（20 mm 宽横距 × 12.5 mm 纵距，防误触）。
+- **100% 纯平背面锂电池仓（方案 1 裸线直焊）**：Bottom 背面 **0 贴片器件**；随着 OLED 上移，OLED 下侧 2 颗 M2 安装孔同步上移至 `Y = 52.5 mm`，使背面 **`32 mm × 41 mm` 锂电池仓（`X=13..45 mm, Y=9..50 mm`）实现 0 插件焊脚 + 0 安装孔 100% 纯平**，直接双面胶贴装 3.7 V 600 mAh **`FLY.503040.600`**（`C5154894`）带保护板软包锂电池，裸线从背面直焊入右下 `J3` 焊盘（不焊塑壳以保持整机极薄）。
+- **正前方采集 + 精简环境声学前端（方案 A）**：移除 3.5 mm 音频座与模拟开关，`U3`（`RS8552XK` 双运放）专职承担**两级驻极体麦克风前放 + 主动带通滤波**；`D1` (`BPW34`) 长引脚向前弯折 90° 对准外壳**正前方遮光采光窗**（有效隔离室内顶灯干扰），`MK1` (`GMI6027P-2C36DB-RF75` / `C529950`) 平贴焊接配合**正前方三槽拾音格栅**，手持平视 OLED 即可直指电视测量。
 - **`CH340C` USB 串口 + 一键自动 ISP 下载 + 上位机通信**：Type-C 经 `USBLC6-2SC6` 接入免晶振 **`CH340C`**（`C84681`，3.3 V 供电且 `V3` 短接 `3V3`），搭配 `SS8050`/`SS8550` 一键下载电路，一根 Type-C 线完成充电 + 免跳线一键烧录 + PC 上位机实时通信；左侧保留 `J5` 4P SWD 接口支持 ST-Link 硬件调试。
 - **清晰实线模块化原理图（A1 图框）**：6 大带框模块 + 大号加粗红色中文功能标题，模块内全部采用**连续绿色实线导线 + 自动节点圆点**连接，跨模块信号统一使用外向**网络端口（Net Port）+ 标准电源/地符号**，在嘉立创 EDA 中打开即清晰可读。
+
+---
+
+## 0. 仓库结构与当前进度
+
+| 目录 | 内容 | 当前状态 | 详细文档 |
+| --- | --- | --- | --- |
+| `manufacturing/` | 4 层 PCB Gerber、BOM、SMT 坐标、原理图、网表 | ✅ 已下单打样/采购（v3.1 冻结） | — |
+| `firmware/` | STM32F103C8T6 嵌入式固件（CubeMX + CMake + `App/`） | ✅ 已完成（0 警告编译 `.elf/.hex/.bin`） | [firmware/README.md](firmware/README.md) |
+| `enclosure/` | `build123d` 参数化 3D 外壳（拓竹免支撑 `.3mf/.step/.stl`） | ✅ 已完成（方案 A 正前方采集口，0 干涉） | [enclosure/README.md](enclosure/README.md) |
+| `software/` | PC 上位机软件（实时延迟曲线、统计与门限控制） | ⏳ 待硬件初步测试后开发 | — |
 
 ---
 
@@ -63,16 +74,26 @@
 
 ---
 
-## 3. STM32 固件烧写、运行与上位机串口通信指南
+## 3. STM32 固件编译、烧写与上位机串口通信指南
 
-1. **方式 A：Type-C 一键串口 ISP 烧录（免下载器，推荐日常更新）**
+完整固件编译与操作手册见 [firmware/README.md](firmware/README.md)。
+
+1. **固件编译（`arm-none-eabi-gcc` + `cmake` + `ninja`）**
+   ```bash
+   cd firmware
+   cmake --preset Release && cmake --build --preset Release
+   # 产物：firmware/build/Release/sync-one3.{elf,hex,bin} 及 compile_commands.json
+   ```
+2. **方式 A：Type-C 一键串口 ISP 烧录（免下载器，推荐日常更新）**
    - 插上 USB Type-C 线连接电脑（Windows 安装 WCH `CH340` 驱动，macOS/Linux 免驱），拨动右侧电源开关 `SW1` 上电。
-   - 打开 **FlyMCU**、**STM32CubeProgrammer (UART 模式)** 或 `stm32flash`，选择对应 COM 口，勾选 **DTR 低电平复位、RTS 高电平进 BootLoader**，一键完成烧写并自动复位运行。
-2. **方式 B：SWD 在线仿真调试**
-   - 使用 **ST-Link V2** / **DAP-Link** 连接左侧 `J5`，在 STM32CubeIDE / Keil / PlatformIO 中直接下载和单步调试。
-3. **PC 上位机串口通信注意事项**
-   - 上位机（Python `pyserial` / Qt / C#）打开串口时请显式设置 **`DTR=False, RTS=False`**，防止打开串口瞬间触发一键下载电路引起 MCU 复位。
-   - 推荐 `115200 8N1` / `921600 8N1` 文本 JSON 行协议推送实测 Δt 帧：`{"dt_ms":+18.42,"fps":24,"light_v":2.15,"audio_v":1.82,"vbat":4.08}\n`。
+   - 打开 **FlyMCU**、**STM32CubeProgrammer (UART 模式)** 或 Linux `stm32flash`，勾选 **DTR 低电平复位、RTS 高电平进 BootLoader**，一键烧写 `sync-one3.hex` 并自动复位运行。
+3. **方式 B：SWD 在线仿真调试**
+   - 使用 **ST-Link V2** / **DAP-Link** 连接左侧 `J5`，用 `st-flash` / OpenOCD 直接下载和单步调试。
+4. **PC 上位机串口通信协议（`115200 8N1`）**
+   - ⚠️ 上位机打开串口时**必须设置 `DTR=False, RTS=False`**，防止触发板载 `CH340C` 一键下载电路导致 MCU 复位或卡在 Bootloader。
+   - 实时测量帧推送（JSON 行协议）：
+     `{"dt_ms":18.42,"fps":24,"frames":0.44,"light_mv":2150,"audio_mv":1820,"vbat_mv":4080,"chg":0}\n`
+   - 支持控制命令：`GET_STATUS` / `SET_FPS <24|25|30|50|60>` / `SET_TH_L <mv>` / `SET_TH_A <mv>` / `AUTO_CAL` / `RESET_STATS` / `STREAM <0|1>` / `HOLD <0|1>` / `HELP`。
 
 ---
 
@@ -95,7 +116,8 @@
 | `U7` | `ME6211C33M5G-N` | SOT-23-5 | `C82942` | 1 | 3.3 V 500 mA 低压差 LDO |
 | `Q1`, `D2` | `AO3401A` / `B5819W SL` | SOT-23 / SOD-123 | `C5122001` / `C8598` | 2 | USB/锂电自动负载共享电源路径管理 |
 | `J2`, `U8` | `TYPE-C-31-M-12` / `USBLC6-2SC6` | SMD 16P / SOT-23-6 | `C165948` / `C2687116` | 2 | USB Type-C 接口及 ESD 防护 |
-| `J3`, `J5` | `B2B-PH-K-S(LF)(SN)` / `PZ254V-11-04P` | TH 2.0/2.54 mm | **`C131337`** / `C2691448` | 2 | JST 原厂锂电池 PH 2P 插座与左侧 SWD 4P 调试口 |
+| `J3`, `J5` | `B2B-PH-K-S(LF)(SN)` / `PZ254V-11-04P` | TH 2.0/2.54 mm | **`C131337`** / `C2691448` | 2 | 锂电焊盘（方案 1 裸线直焊，不焊 `J3` 塑壳）与左侧 SWD 4P 调试口 |
+| 锂电池 | **`FLY.503040.600`**（远阳） | `5.0×30×40 mm` | **`C5154894`** | 1 | 3.7 V 600 mAh 带保护板软包锂电，贴于 PCB 背面纯平仓并裸线直焊 `J3` |
 | `SW1` | `SK-12D07VG3` | TH 卧式 3P | `C49284736` | 1 | 右侧电源拨动开关 |
 | `SW2`~`SW5` | **`TS666TP 160gf`** (`6×6×6 mm`) | SMD 6×6×6 | **`C5369149`** | 4 | 2×2 仪器按键阵列（首韩 6×6×6 mm 贴片轻触开关） |
 | `SW6` | `TS-1187A-B-A-B` | SMD 5.1×5.1×1.5 | `C318884` | 1 | 右侧矮脚硬件复位键（防误触） |
@@ -114,9 +136,23 @@
 ---
 
 ## 6. 工程与交付文件清单
-- 嘉立创EDA专业版完整工程包（可直接导入打开）：[sync-one3.epro2](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/sync-one3.epro2)
-- 4 层 Gerber 制版压缩包（直接上传嘉立创下单）：[sync-one3_Gerber.zip](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_Gerber.zip)
-- 完整采购 BOM（含立创 C 编号）：[sync-one3_BOM.xlsx](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_BOM.xlsx)、[sync-one3_BOM.csv](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_BOM.csv)
-- SMT 坐标文件（mm）：[sync-one3_PickAndPlace.xlsx](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_PickAndPlace.xlsx)、[sync-one3_PickAndPlace.csv](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_PickAndPlace.csv)
-- PCB 多层图纸、BOM 与钻孔 PDF：[sync-one3_PCB.pdf](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_PCB.pdf)
-- 实线模块化原理图高清图（A1 图框 + 大号加粗红字标题 + 外向网络端口）与网表：[sync-one3_Schematic.png](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_Schematic.png)、[sync-one3_Schematic.svg](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_Schematic.svg)、[sync-one3_Netlist.enet](file:///work/gitlab.xiaomi/v-songyoufa/lceda/sync-one3/manufacturing/sync-one3_Netlist.enet)
+
+### 硬件生产文件（`manufacturing/`）
+- 嘉立创 EDA 专业版完整工程包：[sync-one3.epro2](sync-one3.epro2)
+- 4 层 Gerber 制版压缩包：[manufacturing/sync-one3_Gerber.zip](manufacturing/sync-one3_Gerber.zip)
+- 完整采购 BOM（含立创 C 编号）：[manufacturing/sync-one3_BOM.xlsx](manufacturing/sync-one3_BOM.xlsx)、[manufacturing/sync-one3_BOM.csv](manufacturing/sync-one3_BOM.csv)
+- SMT 坐标文件（mm）：[manufacturing/sync-one3_PickAndPlace.xlsx](manufacturing/sync-one3_PickAndPlace.xlsx)、[manufacturing/sync-one3_PickAndPlace.csv](manufacturing/sync-one3_PickAndPlace.csv)
+- PCB 多层图纸、BOM 与钻孔 PDF：[manufacturing/sync-one3_PCB.pdf](manufacturing/sync-one3_PCB.pdf)
+- 实线模块化原理图与网表：[manufacturing/sync-one3_Schematic.png](manufacturing/sync-one3_Schematic.png)、[manufacturing/sync-one3_Schematic.svg](manufacturing/sync-one3_Schematic.svg)、[manufacturing/sync-one3_Netlist.enet](manufacturing/sync-one3_Netlist.enet)
+
+### STM32 嵌入式固件（`firmware/`）
+- 编译、烧录与协议手册：[firmware/README.md](firmware/README.md)
+- 应用层核心代码（与 CubeMX 解耦）：[firmware/App/app.h](firmware/App/app.h)、[firmware/App/app.c](firmware/App/app.c)、[firmware/App/oled_ssd1315.h](firmware/App/oled_ssd1315.h)、[firmware/App/oled_ssd1315.c](firmware/App/oled_ssd1315.c)
+- CubeMX 工程与 CMake 构建：[firmware/firmware.ioc](firmware/firmware.ioc)、[firmware/CMakeLists.txt](firmware/CMakeLists.txt)、[firmware/CMakePresets.json](firmware/CMakePresets.json)
+
+### 3D 打印外壳（`enclosure/`，整机 `63.2 × 95.2 × 18.4 mm`，全免支撑）
+- 切片与装配指南：[enclosure/README.md](enclosure/README.md)
+- `build123d` 参数化建模脚本：[enclosure/build_enclosure.py](enclosure/build_enclosure.py)
+- 拓竹一键排盘 `.3mf`（三件套免支撑排好版，用 Bambu Studio 切片导出 `.gcode.3mf` 即可）：[enclosure/output/sync-one3_all_plate.3mf](enclosure/output/sync-one3_all_plate.3mf)
+- 单件 `.3mf` / `.step` / `.stl` 与完整装配体：[enclosure/output/](enclosure/output/)
+- 3D 装配与三向工程剖面预览：[enclosure/preview/enclosure_overview.png](enclosure/preview/enclosure_overview.png)、[enclosure/preview/enclosure_sections.png](enclosure/preview/enclosure_sections.png)
