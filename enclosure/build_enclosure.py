@@ -239,29 +239,8 @@ def build_top_shell() -> Part:
         extrude(amount=0.9, taper=-45.0)
     shell = shell - oled_cut.part
 
-    # 2) BPW34 Optical photodiode aperture (flared 45° outward for wide ±65° FOV)
-    with BuildPart() as opt_cut:
-        with BuildSketch(Plane.XY.offset(Z_TOP_INNER - 0.2)):
-            with Locations(POS_BPW34):
-                RectangleRounded(6.4, 5.4, 1.2)
-        extrude(amount=TOP_WALL_T + 1.0)
-        with BuildSketch(Plane.XY.offset(Z_TOP_OUTER - 1.0)):
-            with Locations(POS_BPW34):
-                RectangleRounded(6.4, 5.4, 1.2)
-        extrude(amount=1.2, taper=-45.0)
-    shell = shell - opt_cut.part
-
-    # 3) Microphone acoustic port (flared 45° outward)
-    with BuildPart() as mic_cut:
-        with BuildSketch(Plane.XY.offset(Z_TOP_INNER - 0.2)):
-            with Locations(POS_MIC):
-                Circle(3.8 / 2.0)
-        extrude(amount=TOP_WALL_T + 1.0)
-        with BuildSketch(Plane.XY.offset(Z_TOP_OUTER - 0.9)):
-            with Locations(POS_MIC):
-                Circle(3.8 / 2.0)
-        extrude(amount=1.1, taper=-45.0)
-    shell = shell - mic_cut.part
+    # 2) & 3) Scheme A: BPW34 optical window & MK1 acoustic grille moved to FRONT NOSE (+Y wall)!
+    # Keeping the +Z ceiling solid over BPW34 acts as a built-in hood blocking overhead room lights.
 
     # 4) Status & Trigger LED holes (LED3, LED4, LED5 top; LED1, LED2 bottom-right charge)
     led_specs = [
@@ -337,8 +316,40 @@ def build_top_shell() -> Part:
         extrude(amount=-1.2)
     shell = shell - sw1_cut.part
 
-    # 9) Stepped tongue-and-groove alignment grooves on Left & Top inner rims (Z = 0.0..1.25 mm)
-    # Matches Bottom Shell alignment tongues with 0.25 mm FDM clearance (0 supports face-down!)
+    # 9) Front-Nose (+Y wall) Optical Window (BPW34 bent 90° forward) & Acoustic Grille (MK1 flat)
+    # Both are open U-notches from Z = 0.0 -> 100% support-free when printed face-down!
+    y_top_outer = PCB_H + PCB_XY_CLEARANCE + WALL_XY  # 92.6 mm
+
+    # 9a) BPW34 hooded front optical window at X = 17.5 mm (7.6 W x 6.4 H mm + 0.8 mm outer hood recess)
+    with BuildPart() as front_opt_cut:
+        # Through-aperture (Z = -0.2 .. +6.4 mm, rounded top corners R = 1.4 mm)
+        with BuildSketch(Plane.XZ.offset(-y_top_outer - 0.2)):
+            with Locations((POS_BPW34[0], 3.1)):
+                RectangleRounded(7.6, 6.6, 1.4)
+        extrude(amount=WALL_XY + 1.5)
+        # Outer light-hood bezel step (0.8 mm deep from outer face, 9.2 x 7.4 mm)
+        with BuildSketch(Plane.XZ.offset(-y_top_outer - 0.2)):
+            with Locations((POS_BPW34[0], 3.3)):
+                RectangleRounded(9.2, 7.6, 1.6)
+        extrude(amount=1.0)
+    shell = shell - front_opt_cut.part
+
+    # 9b) MK1 front 3-slot acoustic grille at X = 40.5 mm (3 slots of 1.8 W x 5.2 H mm = 28 mm^2 open area)
+    with BuildPart() as front_mic_cut:
+        for dx in (-3.0, 0.0, 3.0):
+            with BuildSketch(Plane.XZ.offset(-y_top_outer - 0.2)):
+                with Locations((POS_MIC[0] + dx, 2.5)):
+                    RectangleRounded(1.8, 5.4, 0.85)
+            extrude(amount=WALL_XY + 1.5)
+        # Subtle recessed outer grille frame (0.6 mm deep, 9.6 x 6.0 mm)
+        with BuildSketch(Plane.XZ.offset(-y_top_outer - 0.2)):
+            with Locations((POS_MIC[0], 2.7)):
+                RectangleRounded(9.6, 6.2, 1.2)
+        extrude(amount=0.8)
+    shell = shell - front_mic_cut.part
+
+    # 10) Stepped tongue-and-groove alignment grooves on Left & Top-Center inner rims (Z = 0.0..1.25 mm)
+    # Top groove sits cleanly between BPW34 (X=17.5) and MK1 (X=40.5) at X = 24.3..33.7 mm.
     groove_w = 1.25
     groove_h = 1.25
     x_left_in = -PCB_XY_CLEARANCE
@@ -349,10 +360,10 @@ def build_top_shell() -> Part:
             with Locations((x_left_in - groove_w / 2.0 + 0.05, PCB_CY)):
                 Rectangle(groove_w + 0.1, 63.0)
         extrude(amount=groove_h + 0.05)
-        # Top groove (X = 13.5..44.5)
+        # Top-center groove (X = 24.3..33.7)
         with BuildSketch(Plane.XY.offset(Z_PCB_TOP - 0.05)):
             with Locations((PCB_CX, y_top_in + groove_w / 2.0 - 0.05)):
-                Rectangle(31.0, groove_w + 0.1)
+                Rectangle(9.4, groove_w + 0.1)
         extrude(amount=groove_h + 0.05)
     shell = shell - grooves.part
 
@@ -442,8 +453,8 @@ def build_bottom_shell() -> Part:
         extrude(amount=-1.2)
     shell = shell - sw1_bot_relief.part
 
-    # Stepped alignment tongues on Left & Top inner rims (Z = 0.0..1.0 mm, 1.0 mm thick)
-    # Engages Top Shell grooves for crisp zero-shift seam registration (0 supports back-down!)
+    # Stepped alignment tongues on Left & Top-Center inner rims (Z = 0.0..1.0 mm, 1.0 mm thick)
+    # Top-center tongue (X = 24.8..33.2) clears both BPW34 (X=17.5) and MK1 (X=40.5) front ports!
     tongue_w = 1.00
     tongue_h = 1.00
     x_left_in = -PCB_XY_CLEARANCE
@@ -455,7 +466,7 @@ def build_bottom_shell() -> Part:
         extrude(amount=tongue_h + 0.1)
         with BuildSketch(Plane.XY.offset(Z_PCB_TOP - 0.1)):
             with Locations((PCB_CX, y_top_in + tongue_w / 2.0)):
-                Rectangle(30.0, tongue_w)
+                Rectangle(8.4, tongue_w)
         extrude(amount=tongue_h + 0.1)
     shell = shell + tongues.part
 
@@ -581,12 +592,14 @@ def build_virtual_hardware() -> dict[str, Part]:
         extrude(amount=1.8)
     hw["sw1"] = sw1.part
 
-    # BPW34 & Mic
+    # BPW34 (Scheme A: leads bent 90° forward facing +Y nose) & MK1 (flat facing +Z)
     with BuildPart() as sensors:
-        with BuildSketch(Plane.XY.offset(0.0)):
-            with Locations(POS_BPW34):
-                Rectangle(5.4, 4.3)
-        extrude(amount=1.2)
+        # BPW34 vertical body (5.4 W x 1.2 T x 4.3 H) facing +Y at Y = 87.6 mm, Z = 1.5..5.8 mm
+        with BuildSketch(Plane.XY.offset(1.5)):
+            with Locations((POS_BPW34[0], 87.6)):
+                Rectangle(5.4, 1.2)
+        extrude(amount=4.3)
+        # MK1 omnidirectional mic flat on PCB
         with BuildSketch(Plane.XY.offset(0.0)):
             with Locations(POS_MIC):
                 Circle(6.0 / 2.0)
@@ -668,15 +681,16 @@ def render_overview(top: Part, bot: Part, keycaps: Part, hw: dict[str, Part], ou
     fig = plt.figure(figsize=(14, 11), dpi=160)
     fig.patch.set_facecolor("#f8fafc")
 
-    # Panel 1: Front-Top Isometric (Assembled)
+    # Panel 1: Front-Nose Isometric (Showing +Y Optical Window, 3-Slot Mic Grille, OLED & Keycaps)
     ax1 = fig.add_subplot(221, projection="3d")
     _plot_part_3d(ax1, bot, "#64748b")
     _plot_part_3d(ax1, top, "#94a3b8")
     _plot_part_3d(ax1, keycaps, "#e11d48")
     _plot_part_3d(ax1, hw["oled"], "#0f172a")
+    _plot_part_3d(ax1, hw["sensors"], "#d97706")
     _set_equal_axes(ax1, (-5, 63), (-5, 95), (-12, 14))
-    ax1.view_init(elev=32, azim=-55)
-    ax1.set_title("Assembled - Front Isometric\n(63.2 x 95.2 x 18.4 mm)", fontsize=10, fontweight="bold")
+    ax1.view_init(elev=25, azim=65)
+    ax1.set_title("Front-Nose View (+Y Optical Window & Mic Grille)\n(63.2 x 95.2 x 18.4 mm)", fontsize=10, fontweight="bold")
 
     # Panel 2: Bottom Shell Interior (Battery Bay, J3 Wire Gap, 4x Standoffs, Alignment Tongues)
     ax2 = fig.add_subplot(222, projection="3d")
@@ -766,16 +780,17 @@ def render_sections(top: Part, bot: Part, keycaps: Part, hw: dict[str, Part], ou
         ("Bottom Shell", bot, "#6b7280"),
         ("2x2 Keycaps", keycaps, "#e11d48"),
         ("Switches (6mm)", hw["switches"], "#0891b2"),
+        ("BPW34 (90deg)", hw["sensors"], "#d97706"),
         ("PCB", hw["pcb"], "#15803d"),
         ("503040 LiPo", hw["battery"], "#2563eb"),
     ]
     _draw_section(
         axes[1],
-        Plane.YZ.offset(19.0),
+        Plane.YZ.offset(18.0),
         lambda v: (v.Y, v.Z),
         items_keys,
         "Y (mm)",
-        "Section B-B @ X = 19.0 mm (Keycaps + 0.18 mm Switch Gap + 0.30 mm Wall Clearance)",
+        "Section B-B @ X = 18.0 mm (Keycaps + Bent BPW34 Looking Out Front-Nose Window)",
     )
 
     items_sw1 = [
